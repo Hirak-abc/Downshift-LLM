@@ -20,13 +20,13 @@ Legend: `[ ]` todo · `[x]` done · 🙋 = needs something from you
 - [x] 🙋 Create a public GitHub repo, `git init`, commit, push, and check that CI is green
 
 ## Milestone 2 — Pricing data + deterministic cost engine
-- [ ] Model catalogue: 6+ providers (OpenAI, Anthropic, Google, Mistral, DeepSeek, Llama on Groq/Together), each with flagship, mid-tier and small models
-- [ ] Prices checked against official pricing pages this week (input, output, cache write/read, batch)
-- [ ] Quality tiers per task type, with a public source for each placement
-- [ ] Engine: current cost → downgrade → routing → caching → batch → Meterline 20% commit, applied in that order with no double counting
-- [ ] Top-3 alternative options per line, plus a one-sentence reason
-- [ ] 6+ engine unit tests, including one that proves levers are not double-counted
-- [ ] `PRICING_SOURCES.md`, `MODEL_TIERS.md` filled in
+- [x] Model catalogue: 6 providers (OpenAI, Anthropic, Google, Mistral, DeepSeek, Together AI open-weight), 30 models incl. legacy; DeepSeek only offers 2
+- [x] Prices checked against official pricing pages this week (input, output, cache write/read, batch)
+- [x] Quality tiers per task type, with a public source for each placement
+- [x] Engine: current cost → downgrade → routing → caching → batch → Meterline 20% commit, applied in that order with no double counting
+- [x] Top-3 alternative options per line, plus a one-sentence reason
+- [x] 23 unit tests (15 engine), including one that proves levers are not double-counted
+- [x] `PRICING_SOURCES.md`, `MODEL_TIERS.md` filled in
 - [ ] 🙋 Spot-check a few prices yourself (reviewers spot-check them)
 
 ## Milestone 3 — Workload form + AI plain-English intake
