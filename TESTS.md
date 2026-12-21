@@ -1,6 +1,6 @@
 # Tests
 
-Run everything with `npm run test` (Vitest, about 1 second). CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs lint, type-check and tests on every push to `main`.
+Run everything with `npm run test` (Vitest, about 1 second). There are 40 tests. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs lint, type-check and tests on every push to `main`.
 
 Run one file with `npx vitest run <file>`.
 
@@ -42,4 +42,34 @@ Run one file with `npx vitest run <file>`.
 | rejects shares outside 0–1 and negative volumes | Range validation |
 | rejects unknown task types | Enum validation |
 
-_Coming in Milestone 3: tests that validate LLM intake output._
+## LLM output validation: `src/lib/intake/schema.test.ts`
+
+| Test | What it proves |
+| --- | --- |
+| accepts a valid response and keeps the LLM's inferred marks | The happy path, with values passed through unchanged |
+| rejects text that is not JSON | Chatty or non-JSON output is refused, so the UI falls back to the manual form |
+| rejects JSON that does not match the schema | Unknown task types, wrong top-level keys and string-typed numbers are refused |
+| reports an empty extraction as 'no workload' | Off-topic or injected text gets its own message, not a generic error |
+| replaces unknown model ids and fills nulls with defaults | Invented model ids never reach the engine; defaults are marked estimated |
+| clamps out-of-range numbers and converts percentages | Negative, fractional and 0–100 values are normalised and marked estimated |
+| marks the model as inferred when the user's text never names it | The code checks the text itself instead of trusting the LLM's `inferred` list |
+| caps the number of lines | At most 10 lines are accepted |
+| descriptionNamesModel › matches ids and names… | Model-name detection ignores case and punctuation |
+
+## Intake endpoint: `src/app/api/intake/route.test.ts`
+Gemini and Supabase are replaced with test doubles, so these tests run in CI without keys.
+
+| Test | What it proves |
+| --- | --- |
+| returns validated lines on the happy path | End-to-end request → validated lines |
+| falls back with a clear message when the LLM output is invalid | Invalid output returns `bad_output` (502), and the UI shows the manual form |
+| falls back on timeout | A timeout returns a clear `timeout` reason |
+| works as 'disabled' when the AI is switched off | `AI_INTAKE_ENABLED=false` never calls the LLM |
+| rejects over-long input before spending anything | The length check runs before the rate limit and the LLM call |
+| refuses when rate limited or over the daily budget | Neither case reaches the LLM |
+| never lets the daily cap exceed $5 | A misconfigured env var can't raise the hard cap |
+
+## Docs stay in sync: `src/lib/intake/prompts-doc.test.ts`
+| Test | What it proves |
+| --- | --- |
+| contains the exact system prompt the code sends | PROMPTS.md shows the real prompt |

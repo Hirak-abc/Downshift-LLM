@@ -30,14 +30,15 @@ Legend: `[ ]` todo · `[x]` done · 🙋 = needs something from you
 - [ ] 🙋 Spot-check a few prices yourself (reviewers spot-check them)
 
 ## Milestone 3 — Workload form + AI plain-English intake
-- [ ] Multi-line workload form with all required fields; state saved in localStorage
-- [ ] `/api/intake` server route: LLM → JSON → zod schema validation
-- [ ] Review step: extracted fields are editable, inferred values are marked
-- [ ] Fallback to the manual form on timeout, error or invalid JSON; works with AI disabled
-- [ ] Abuse protection: per-IP rate limit, max input length, hard daily spend cap (≤ $5/day)
-- [ ] 2+ tests on LLM output validation
-- [ ] `PROMPTS.md` filled in
-- [ ] 🙋 LLM API key, and Supabase project (URL + service key)
+- [x] Multi-line workload form with all required fields; state saved in localStorage
+- [x] `/api/intake` server route: LLM → JSON → zod schema validation
+- [x] Review step: extracted fields are editable, inferred values are marked
+- [x] Fallback to the manual form on timeout, error or invalid JSON; works with AI disabled
+- [x] Abuse protection: per-IP rate limit, max input length, hard daily spend cap (≤ $5/day)
+- [x] 17 tests on LLM output validation and the endpoint (40 total)
+- [x] `PROMPTS.md` filled in
+- [x] 🙋 LLM API key, and Supabase project (URL + service key)
+- [ ] 🙋 Run `supabase/migrations/0001_abuse_protection.sql` in the Supabase SQL Editor
 
 ## Milestone 4 — Results, lead capture, sharing
 - [ ] Results page: headline numbers, per-line breakdown, top-3 comparison, lever chart
