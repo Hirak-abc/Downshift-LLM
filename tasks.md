@@ -1,0 +1,59 @@
+# tasks.md — LLM Cost Optimizer (Meterline Round 1)
+
+Working name: **TokenTrim** (can be changed before launch copy is final).
+
+**Assumed window:** brief received 2026-12-21 → deadline 2026-12-27, 11:59 PM IST.
+Rule from the brief: commits on **at least 5 distinct calendar days**. Push each milestone on a different day, and write that day's `BUILD_LOG.md` entry yourself.
+
+Legend: `[ ]` todo · `[x]` done · 🙋 = needs something from you
+
+---
+
+## Milestone 1 — Foundations (scaffold, tooling, CI, doc skeletons)
+- [x] Next.js (App Router) + TypeScript (strict) + Tailwind project
+- [x] ESLint, type-check, Vitest set up with `lint`, `typecheck`, `test` scripts
+- [x] `.github/workflows/ci.yml`: lint + type-check + test on every push to `main`
+- [x] Core domain types (providers, models, task types, quality requirement, workload line)
+- [x] `.env.example` listing every environment variable (no secrets in the repo)
+- [x] All required root Markdown files created as skeletons
+- [x] Placeholder landing page that builds
+- [ ] 🙋 Create a public GitHub repo, `git init`, commit, push, and check that CI is green
+
+## Milestone 2 — Pricing data + deterministic cost engine
+- [ ] Model catalogue: 6+ providers (OpenAI, Anthropic, Google, Mistral, DeepSeek, Llama on Groq/Together), each with flagship, mid-tier and small models
+- [ ] Prices checked against official pricing pages this week (input, output, cache write/read, batch)
+- [ ] Quality tiers per task type, with a public source for each placement
+- [ ] Engine: current cost → downgrade → routing → caching → batch → Meterline 20% commit, applied in that order with no double counting
+- [ ] Top-3 alternative options per line, plus a one-sentence reason
+- [ ] 6+ engine unit tests, including one that proves levers are not double-counted
+- [ ] `PRICING_SOURCES.md`, `MODEL_TIERS.md` filled in
+- [ ] 🙋 Spot-check a few prices yourself (reviewers spot-check them)
+
+## Milestone 3 — Workload form + AI plain-English intake
+- [ ] Multi-line workload form with all required fields; state saved in localStorage
+- [ ] `/api/intake` server route: LLM → JSON → zod schema validation
+- [ ] Review step: extracted fields are editable, inferred values are marked
+- [ ] Fallback to the manual form on timeout, error or invalid JSON; works with AI disabled
+- [ ] Abuse protection: per-IP rate limit, max input length, hard daily spend cap (≤ $5/day)
+- [ ] 2+ tests on LLM output validation
+- [ ] `PROMPTS.md` filled in
+- [ ] 🙋 LLM API key, and Supabase project (URL + service key)
+
+## Milestone 4 — Results, lead capture, sharing
+- [ ] Results page: headline numbers, per-line breakdown, top-3 comparison, lever chart
+- [ ] Above $1,000/month savings → prominent Meterline CTA; below $50/month → honest "you're efficient" + price-drop alert signup
+- [ ] Lead form (email + optional company, role, spend band) saved in Supabase, rate-limited
+- [ ] Transactional email via Resend with the report link
+- [ ] Public report URL `/r/[id]` with email and company stripped
+- [ ] Dynamic Open Graph image showing the savings figure, plus Twitter/X card tags
+- [ ] 🙋 Resend API key (and a verified sender domain, or Resend's test sender)
+
+## Milestone 5 — Polish, deploy, write-ups
+- [ ] Landing page from `LANDING_COPY.md`; accessibility pass; Lighthouse mobile ≥ 85/90/90
+- [ ] Deploy to Vercel with env vars set
+- [ ] `README.md`, `ARCHITECTURE.md` (Mermaid diagram), `TESTS.md`
+- [ ] Drafts of `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `LANDING_COPY.md`
+- [ ] 🙋 Vercel deploy (connect the GitHub repo), screenshots, demo video link
+- [ ] 🙋 **3 real customer conversations** → `CUSTOMER_CONVERSATIONS.md` (must be real people; I can't write these)
+- [ ] 🙋 `BUILD_LOG.md` (your real hours each day) and `RETRO.md` (your own answers; I can give you facts to draw on)
+- [ ] 🙋 Submit the Google Form
