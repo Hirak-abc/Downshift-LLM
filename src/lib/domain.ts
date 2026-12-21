@@ -13,7 +13,7 @@ export const PROVIDERS = [
   "google",
   "mistral",
   "deepseek",
-  "groq",
+  "together",
 ] as const;
 export const ProviderSchema = z.enum(PROVIDERS);
 export type Provider = z.infer<typeof ProviderSchema>;
@@ -24,7 +24,7 @@ export const PROVIDER_LABELS: Record<Provider, string> = {
   google: "Google (Gemini)",
   mistral: "Mistral",
   deepseek: "DeepSeek",
-  groq: "Groq (open-weight)",
+  together: "Together AI (open-weight)",
 };
 
 export const TASK_TYPES = [
@@ -72,13 +72,29 @@ export const REQUIRED_TIER: Record<QualityRequirement, QualityTier> = {
 export type ModelClass = "flagship" | "mid" | "small";
 
 /** Prices in USD per 1M tokens. `null` means the provider does not offer it. */
-export interface ModelPricing {
+export interface TokenPrices {
   input: number;
   output: number;
+  /** Price to write a prefix into the cache. Equals `input` where writes carry no surcharge. */
   cacheWrite: number | null;
+  /** Price to read a cached prefix. `null` = no prompt caching. */
   cacheRead: number | null;
-  /** Discount multiplier for batch / async traffic, e.g. 0.5. */
+}
+
+export interface ModelPricing extends TokenPrices {
+  /** Multiplier for traffic that can wait (batch API / off-peak), e.g. 0.5. `null` = not offered. */
   batchMultiplier: number | null;
+  /** Higher prices for requests whose input exceeds `thresholdTokens`. */
+  longContext?: { thresholdTokens: number } & TokenPrices;
+}
+
+/** Where a model's tier placement comes from; rendered in MODEL_TIERS.md. */
+export interface TierEvidence {
+  /** Artificial Analysis Intelligence Index, if listed. */
+  aaIndex?: number;
+  /** LMArena text Elo, if listed. */
+  arenaText?: number;
+  note?: string;
 }
 
 export interface Model {
@@ -86,9 +102,12 @@ export interface Model {
   provider: Provider;
   name: string;
   class: ModelClass;
+  /** Legacy models can be picked as "current" but are never recommended. */
+  legacy?: boolean;
   pricing: ModelPricing;
   /** Quality tier per task type; see MODEL_TIERS.md for sources. */
   tiers: Record<TaskType, QualityTier>;
+  evidence: TierEvidence;
 }
 
 export const MAX_LINES = 10;
