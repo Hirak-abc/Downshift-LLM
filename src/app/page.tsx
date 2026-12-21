@@ -3,7 +3,7 @@ import { PROVIDER_LABELS, PROVIDERS } from "@/lib/domain";
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6 px-6 py-16">
-      <p className="text-sm font-medium tracking-wide text-emerald-700 uppercase">TokenTrim</p>
+      <p className="text-sm font-medium tracking-wide text-emerald-700 uppercase">Downshift</p>
       <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
         You&apos;re probably overpaying for LLM tokens.
       </h1>

@@ -1,6 +1,6 @@
 # tasks.md — LLM Cost Optimizer (Meterline Round 1)
 
-Working name: **TokenTrim** (can be changed before launch copy is final).
+Product name: **Downshift**. Repo: github.com/Hirak-abc/Downshift-LLM
 
 **Assumed window:** brief received 2026-12-21 → deadline 2026-12-27, 11:59 PM IST.
 Rule from the brief: commits on **at least 5 distinct calendar days**. Push each milestone on a different day, and write that day's `BUILD_LOG.md` entry yourself.
@@ -17,7 +17,7 @@ Legend: `[ ]` todo · `[x]` done · 🙋 = needs something from you
 - [x] `.env.example` listing every environment variable (no secrets in the repo)
 - [x] All required root Markdown files created as skeletons
 - [x] Placeholder landing page that builds
-- [ ] 🙋 Create a public GitHub repo, `git init`, commit, push, and check that CI is green
+- [x] 🙋 Create a public GitHub repo, `git init`, commit, push, and check that CI is green
 
 ## Milestone 2 — Pricing data + deterministic cost engine
 - [ ] Model catalogue: 6+ providers (OpenAI, Anthropic, Google, Mistral, DeepSeek, Llama on Groq/Together), each with flagship, mid-tier and small models
