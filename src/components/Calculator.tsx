@@ -9,6 +9,7 @@ import { clearInferred, newLine, updateWorkload, useWorkload } from "@/lib/workl
 import { IntakeBox } from "./IntakeBox";
 import { MeterlineCta, PriceAlertSignup } from "./results/BandActions";
 import { Results } from "./results/Results";
+import { ShareReport } from "./results/ShareReport";
 import { WorkloadEditor } from "./WorkloadEditor";
 
 function lineErrors(line: WorkloadLine): string[] {
@@ -20,7 +21,7 @@ function lineErrors(line: WorkloadLine): string[] {
 export function Calculator() {
   const { lines, inferred, description } = useWorkload();
   // The lines are kept with the report so lead forms submit exactly what was calculated.
-  const [result, setResult] = useState<{ report: Report; lines: WorkloadLine[] } | null>(null);
+  const [result, setResult] = useState<{ report: Report; lines: WorkloadLine[]; stamp: number } | null>(null);
   const report = result?.report ?? null;
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const estimatedCount = lines.reduce((n, l) => n + (inferred[l.id]?.length ?? 0), 0);
@@ -55,7 +56,7 @@ export function Calculator() {
       setResult(null);
       return;
     }
-    setResult({ report: evaluateWorkload(lines), lines });
+    setResult({ report: evaluateWorkload(lines), lines, stamp: Date.now() });
     requestAnimationFrame(() =>
       document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );
@@ -113,6 +114,7 @@ export function Calculator() {
         {result && (
           <Results
             report={result.report}
+            shareAction={<ShareReport key={result.stamp} lines={result.lines} />}
             bandAction={
               result.report.band === "high" ? (
                 <MeterlineCta lines={result.lines} />

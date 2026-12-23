@@ -59,3 +59,13 @@ One endpoint, `/api/leads`, stores two kinds of lead in the `leads` table: a Met
 - **Fail closed.** If Supabase is unreachable the form says so and nothing is lost silently.
 - **Privacy.** Row-level security is on with no policies, so only the server's service key can read leads. IPs are stored only as the salted hash used for rate limiting.
 
+## Shareable reports
+
+Code: [src/app/api/reports/route.ts](src/app/api/reports/route.ts), [src/app/r/[id]/page.tsx](src/app/r/[id]/page.tsx), [src/lib/server/reports.ts](src/lib/server/reports.ts), [supabase/migrations/0003_reports.sql](supabase/migrations/0003_reports.sql).
+
+- **No personal data by design.** The `reports` table holds the workload and its totals. Email and company live only in `leads`, so the public `/r/<id>` page can't show them, whatever the code does.
+- **Unguessable ids.** 10 random base-62 characters (about 59 bits, via `crypto.getRandomValues` with rejection sampling), so report URLs can't be enumerated.
+- **Recomputed on view.** The page re-runs the engine on the stored workload. The page, its metadata and the Open Graph image always agree. If a model is later removed from the catalogue, the report shows "not found" instead of wrong numbers.
+- **Not indexed.** Report pages send `noindex`: they are shared by link, not meant to be found by search.
+- **Same guards as the other endpoints.** zod validation and known models only, then a per-IP limit of 10 a minute and 60 a day, failing closed if Supabase is down.
+

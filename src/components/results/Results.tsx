@@ -10,23 +10,29 @@ interface Props {
   report: Report;
   /** Rendered inside the high/low savings panel (Meterline CTA, price-drop alert). */
   bandAction?: ReactNode;
+  /** Rendered at the foot of the headline card (share link). */
+  shareAction?: ReactNode;
+  /** "shared" words the headline for someone viewing another person's report. */
+  variant?: "own" | "shared";
 }
 
 const card = "rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6";
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-export function Results({ report, bandAction }: Props) {
+export function Results({ report, bandAction, shareAction, variant = "own" }: Props) {
   const { totals, band } = report;
   const share = savingsShare(report);
 
   return (
     <section aria-labelledby="results-heading" className="space-y-6">
       <div className={card}>
-        <p className="text-sm font-semibold tracking-wide text-emerald-800 uppercase">Your results</p>
+        <p className="text-sm font-semibold tracking-wide text-emerald-800 uppercase">
+          {variant === "shared" ? "Shared report" : "Your results"}
+        </p>
         <h2 id="results-heading" className="mt-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           {totals.monthlySavings >= 0.005 ? (
             <>
-              You could save <span className="text-emerald-800 tabular-nums">{formatUsd(totals.monthlySavings)}</span> a
+              {variant === "shared" ? "This workload could save" : "You could save"} <span className="text-emerald-800 tabular-nums">{formatUsd(totals.monthlySavings)}</span> a
               month.
             </>
           ) : (
@@ -54,6 +60,7 @@ export function Results({ report, bandAction }: Props) {
           We assume you pay list price today, with no caching or batching. If you already use them, your real savings
           are smaller than shown.
         </p>
+        {shareAction && <div className="mt-5 border-t border-neutral-100 pt-5">{shareAction}</div>}
       </div>
 
       {band !== "normal" && <BandPanel report={report}>{bandAction}</BandPanel>}
