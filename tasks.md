@@ -38,7 +38,7 @@ Legend: `[ ]` todo · `[x]` done · 🙋 = needs something from you
 - [x] 17 tests on LLM output validation and the endpoint (40 total)
 - [x] `PROMPTS.md` filled in
 - [x] 🙋 LLM API key, and Supabase project (URL + service key)
-- [ ] 🙋 Run `supabase/migrations/0001_abuse_protection.sql` in the Supabase SQL Editor
+- [x] 🙋 Run `supabase/migrations/0001_abuse_protection.sql` in the Supabase SQL Editor
 
 ## Milestone 4 — Results, lead capture, sharing
 - [x] Results page: headline numbers, per-line breakdown, top-3 comparison, lever chart, source link on every model

@@ -25,3 +25,19 @@
 **Tomorrow:** Full results page, lead capture with email, shareable report URL and the Open Graph image.
 
 <!-- Assumptions made: a "chat" counts as 3 requests unless stated; a volume with no time period is read as per month and marked estimated; the AI is refused (fails closed) if the rate-limit database is down. -->
+
+## Day 3 — 2026-12-23
+
+**Hours worked:** _TODO (your real hours)_
+**Shipped today:** Most of Milestone 4. A full results page: headline savings, a lever chart in the order the engine applies them, a line-by-line breakdown with step-by-step costs, and the top 3 alternatives per line, each linked to the provider's official pricing page. Above $1,000/month in savings, a Meterline quote form; below $50, an honest "you're already running efficiently" note with a price-drop alert signup. Both go through a new `/api/leads` endpoint that recomputes the savings on the server, rate-limits per IP, catches bots with a honeypot and fails closed. Shareable report links at `/r/[id]`: the `reports` table has no email or company columns, ids are unguessable, and pages are `noindex`. 35 new tests (75 total).
+**Learned:** _TODO (in your own words)_
+**Stuck on:** _TODO (in your own words)_
+**Tomorrow:** _TODO_
+
+<!-- Facts you may want to draw on (delete this comment once written):
+- A step in the engine can be negative: a model chosen on its fully optimised cost can cost more at list price, so the chart draws those bars hatched with a note instead of hiding them.
+- Leads never trust numbers from the browser: the client sends its workload and the server re-runs the engine.
+- Public reports can't leak email or company because the table has no columns for them, not because the code filters them.
+- Vitest failed every suite ("failed to find the runner") when run from g:\Credex; it works from G:\Credex. Windows drive-letter case made it load twice.
+- Migration 0001 was already applied; 0002 (leads) and 0003 (reports) still need running.
+-->
