@@ -41,7 +41,8 @@ Legend: `[ ]` todo · `[x]` done · 🙋 = needs something from you
 - [ ] 🙋 Run `supabase/migrations/0001_abuse_protection.sql` in the Supabase SQL Editor
 
 ## Milestone 4 — Results, lead capture, sharing
-- [ ] Results page: headline numbers, per-line breakdown, top-3 comparison, lever chart
+- [x] Results page: headline numbers, per-line breakdown, top-3 comparison, lever chart, source link on every model
+- [x] 8 tests on the results view and pricing-source links (48 total)
 - [ ] Above $1,000/month savings → prominent Meterline CTA; below $50/month → honest "you're efficient" + price-drop alert signup
 - [ ] Lead form (email + optional company, role, spend band) saved in Supabase, rate-limited
 - [ ] Transactional email via Resend with the report link

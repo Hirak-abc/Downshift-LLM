@@ -54,6 +54,9 @@ export interface ModelOption {
 
 export interface LineResult {
   lineId: string;
+  label: string;
+  taskType: TaskType;
+  quality: QualityRequirement;
   current: Model;
   target: Model;
   router: Model | null;
@@ -216,6 +219,9 @@ export function evaluateLine(line: WorkloadLine): LineResult {
 
   return {
     lineId: line.id,
+    label: line.label,
+    taskType: task,
+    quality,
     current,
     target,
     router: routable ? router : null,

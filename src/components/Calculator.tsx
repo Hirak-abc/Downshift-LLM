@@ -7,6 +7,7 @@ import { formatUsd } from "@/lib/format";
 import type { IntakeField, IntakeResult } from "@/lib/intake/schema";
 import { clearInferred, newLine, updateWorkload, useWorkload } from "@/lib/workload-store";
 import { IntakeBox } from "./IntakeBox";
+import { Results } from "./results/Results";
 import { WorkloadEditor } from "./WorkloadEditor";
 
 function lineErrors(line: WorkloadLine): string[] {
@@ -52,6 +53,9 @@ export function Calculator() {
       return;
     }
     setReport(evaluateWorkload(lines));
+    requestAnimationFrame(() =>
+      document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
   }
 
   return (
@@ -99,40 +103,12 @@ export function Calculator() {
         </div>
       </section>
 
-      <div aria-live="polite">{report && <ReportPreview report={report} />}</div>
+      <p aria-live="polite" className="sr-only">
+        {report ? `Results ready: you could save ${formatUsd(report.totals.monthlySavings)} a month.` : ""}
+      </p>
+      <div id="results" className="scroll-mt-6">
+        {report && <Results report={report} />}
+      </div>
     </div>
-  );
-}
-
-/** Minimal results summary; the full results page arrives in Milestone 4. */
-function ReportPreview({ report }: { report: Report }) {
-  const { totals } = report;
-  return (
-    <section aria-labelledby="results-heading" className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
-      <h2 id="results-heading" className="text-xl font-semibold">
-        Your results
-      </h2>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-        {[
-          ["Spend today", formatUsd(totals.currentMonthly) + "/mo"],
-          ["Optimised spend", formatUsd(totals.optimisedMonthly) + "/mo"],
-          ["Annual savings", formatUsd(totals.annualSavings)],
-        ].map(([k, v]) => (
-          <div key={k} className="rounded-xl bg-neutral-50 p-4">
-            <dt className="text-sm text-neutral-600">{k}</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <ul className="mt-6 space-y-3">
-        {report.lines.map((l) => (
-          <li key={l.lineId} className="text-sm">
-            <span className="font-medium">{l.current.name}</span> → <span className="font-medium">{l.target.name}</span>
-            {": "}
-            {formatUsd(l.costs.current)} → {formatUsd(l.costs.afterBatch)}/mo. <span className="text-neutral-600">{l.reason}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
