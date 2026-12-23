@@ -38,14 +38,18 @@ Legend: `[ ]` todo · `[x]` done · 🙋 = needs something from you
 - [x] 17 tests on LLM output validation and the endpoint (40 total)
 - [x] `PROMPTS.md` filled in
 - [x] 🙋 LLM API key, and Supabase project (URL + service key)
-- [ ] 🙋 Run `supabase/migrations/0001_abuse_protection.sql` in the Supabase SQL Editor
+- [x] 🙋 Run `supabase/migrations/0001_abuse_protection.sql` in the Supabase SQL Editor
 
 ## Milestone 4 — Results, lead capture, sharing
-- [ ] Results page: headline numbers, per-line breakdown, top-3 comparison, lever chart
-- [ ] Above $1,000/month savings → prominent Meterline CTA; below $50/month → honest "you're efficient" + price-drop alert signup
-- [ ] Lead form (email + optional company, role, spend band) saved in Supabase, rate-limited
+- [x] Results page: headline numbers, per-line breakdown, top-3 comparison, lever chart, source link on every model
+- [x] 8 tests on the results view and pricing-source links (48 total)
+- [x] Above $1,000/month savings → prominent Meterline CTA; below $50/month → honest "you're efficient" + price-drop alert signup
+- [x] `/api/leads` endpoint + `leads` table: server recomputes savings, per-IP rate limit, honeypot, fails closed; 11 tests (59 total)
+- [ ] Lead form (email + optional company, role, spend band) saved in Supabase, rate-limited: form and backend done (used by the Meterline CTA); still to do: offer it at every savings level, e.g. "Email me this report"
+- [ ] 🙋 Run `supabase/migrations/0002_leads.sql` in the Supabase SQL Editor (after 0001)
 - [ ] Transactional email via Resend with the report link
-- [ ] Public report URL `/r/[id]` with email and company stripped
+- [x] Public report URL `/r/[id]` with email and company stripped: `reports` table never holds them; unguessable 10-char ids; "Copy share link" button; noindex; 16 tests (75 total)
+- [ ] 🙋 Run `supabase/migrations/0003_reports.sql` in the Supabase SQL Editor (after 0002)
 - [ ] Dynamic Open Graph image showing the savings figure, plus Twitter/X card tags
 - [ ] 🙋 Resend API key (and a verified sender domain, or Resend's test sender)
 

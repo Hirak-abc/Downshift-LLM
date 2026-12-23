@@ -7,6 +7,9 @@ import { formatUsd } from "@/lib/format";
 import type { IntakeField, IntakeResult } from "@/lib/intake/schema";
 import { clearInferred, newLine, updateWorkload, useWorkload } from "@/lib/workload-store";
 import { IntakeBox } from "./IntakeBox";
+import { MeterlineCta, PriceAlertSignup } from "./results/BandActions";
+import { Results } from "./results/Results";
+import { ShareReport } from "./results/ShareReport";
 import { WorkloadEditor } from "./WorkloadEditor";
 
 function lineErrors(line: WorkloadLine): string[] {
@@ -17,12 +20,14 @@ function lineErrors(line: WorkloadLine): string[] {
 
 export function Calculator() {
   const { lines, inferred, description } = useWorkload();
-  const [report, setReport] = useState<Report | null>(null);
+  // The lines are kept with the report so lead forms submit exactly what was calculated.
+  const [result, setResult] = useState<{ report: Report; lines: WorkloadLine[]; stamp: number } | null>(null);
+  const report = result?.report ?? null;
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const estimatedCount = lines.reduce((n, l) => n + (inferred[l.id]?.length ?? 0), 0);
 
   function change(id: string, field: IntakeField | "label", value: WorkloadLine[keyof WorkloadLine]) {
-    setReport(null);
+    setResult(null);
     updateWorkload((s) => ({
       ...s,
       lines: s.lines.map((l) => (l.id === id ? { ...l, [field]: value } : l)),
@@ -30,16 +35,16 @@ export function Calculator() {
     }));
   }
 
-  function extracted(result: IntakeResult) {
-    setReport(null);
+  function extracted(intake: IntakeResult) {
+    setResult(null);
     setErrors({});
     // Fresh ids so stored state never collides with an earlier extraction.
     const stamp = Date.now().toString(36);
-    const idMap = new Map(result.lines.map((l) => [l.id, `${l.id}-${stamp}`]));
+    const idMap = new Map(intake.lines.map((l) => [l.id, `${l.id}-${stamp}`]));
     updateWorkload((s) => ({
       ...s,
-      lines: result.lines.map((l) => ({ ...l, id: idMap.get(l.id)! })),
-      inferred: Object.fromEntries(Object.entries(result.inferred).map(([k, v]) => [idMap.get(k)!, v])),
+      lines: intake.lines.map((l) => ({ ...l, id: idMap.get(l.id)! })),
+      inferred: Object.fromEntries(Object.entries(intake.inferred).map(([k, v]) => [idMap.get(k)!, v])),
     }));
     document.getElementById("workload-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -48,10 +53,13 @@ export function Calculator() {
     const errs = Object.fromEntries(lines.map((l) => [l.id, lineErrors(l)]).filter(([, e]) => e.length > 0));
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
-      setReport(null);
+      setResult(null);
       return;
     }
-    setReport(evaluateWorkload(lines));
+    setResult({ report: evaluateWorkload(lines), lines, stamp: Date.now() });
+    requestAnimationFrame(() =>
+      document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
   }
 
   return (
@@ -75,11 +83,11 @@ export function Calculator() {
           errors={errors}
           onChange={change}
           onAdd={() => {
-            setReport(null);
+            setResult(null);
             updateWorkload((s) => ({ ...s, lines: [...s.lines, newLine(`line-${Date.now().toString(36)}`)] }));
           }}
           onRemove={(id) => {
-            setReport(null);
+            setResult(null);
             updateWorkload((s) => ({ ...s, lines: s.lines.filter((l) => l.id !== id) }));
           }}
         />
@@ -99,40 +107,24 @@ export function Calculator() {
         </div>
       </section>
 
-      <div aria-live="polite">{report && <ReportPreview report={report} />}</div>
+      <p aria-live="polite" className="sr-only">
+        {report ? `Results ready: you could save ${formatUsd(report.totals.monthlySavings)} a month.` : ""}
+      </p>
+      <div id="results" className="scroll-mt-6">
+        {result && (
+          <Results
+            report={result.report}
+            shareAction={<ShareReport key={result.stamp} lines={result.lines} />}
+            bandAction={
+              result.report.band === "high" ? (
+                <MeterlineCta lines={result.lines} />
+              ) : result.report.band === "low" ? (
+                <PriceAlertSignup lines={result.lines} />
+              ) : null
+            }
+          />
+        )}
+      </div>
     </div>
-  );
-}
-
-/** Minimal results summary; the full results page arrives in Milestone 4. */
-function ReportPreview({ report }: { report: Report }) {
-  const { totals } = report;
-  return (
-    <section aria-labelledby="results-heading" className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
-      <h2 id="results-heading" className="text-xl font-semibold">
-        Your results
-      </h2>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-        {[
-          ["Spend today", formatUsd(totals.currentMonthly) + "/mo"],
-          ["Optimised spend", formatUsd(totals.optimisedMonthly) + "/mo"],
-          ["Annual savings", formatUsd(totals.annualSavings)],
-        ].map(([k, v]) => (
-          <div key={k} className="rounded-xl bg-neutral-50 p-4">
-            <dt className="text-sm text-neutral-600">{k}</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <ul className="mt-6 space-y-3">
-        {report.lines.map((l) => (
-          <li key={l.lineId} className="text-sm">
-            <span className="font-medium">{l.current.name}</span> → <span className="font-medium">{l.target.name}</span>
-            {": "}
-            {formatUsd(l.costs.current)} → {formatUsd(l.costs.afterBatch)}/mo. <span className="text-neutral-600">{l.reason}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

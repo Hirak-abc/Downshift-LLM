@@ -47,3 +47,25 @@ A request to `/api/intake` passes these checks in order, cheapest first. A reque
 **Fail closed.** If Supabase is unreachable, the limits can't be checked, so the AI is refused (`unavailable`). The calculator itself runs entirely in the browser, so the tool keeps working with the AI off.
 
 **Key on the free tier.** The Gemini key is on Google's free tier, so the real cost is $0. The cap is there for the moment billing is turned on.
+
+## Lead capture
+
+Code: [src/app/api/leads/route.ts](src/app/api/leads/route.ts), [src/lib/leads.ts](src/lib/leads.ts), [supabase/migrations/0002_leads.sql](supabase/migrations/0002_leads.sql).
+
+One endpoint, `/api/leads`, stores two kinds of lead in the `leads` table: a Meterline quote request (shown when savings pass $1,000 a month) and a price-drop alert signup (shown when savings are under $50 a month).
+
+- **Savings are recomputed on the server.** The browser sends its workload, never its numbers. The route validates the workload and re-runs the engine, so a stored lead can't carry made-up savings.
+- **Checks, cheapest first:** zod validation (email, kind, optional company/role/spend band, 1–10 known models) → honeypot field (bots get `ok` and nothing is stored) → per-IP rate limit of 3 a minute and 10 a day (the same `hit_rate_limit` function as the intake) → insert.
+- **Fail closed.** If Supabase is unreachable the form says so and nothing is lost silently.
+- **Privacy.** Row-level security is on with no policies, so only the server's service key can read leads. IPs are stored only as the salted hash used for rate limiting.
+
+## Shareable reports
+
+Code: [src/app/api/reports/route.ts](src/app/api/reports/route.ts), [src/app/r/[id]/page.tsx](src/app/r/[id]/page.tsx), [src/lib/server/reports.ts](src/lib/server/reports.ts), [supabase/migrations/0003_reports.sql](supabase/migrations/0003_reports.sql).
+
+- **No personal data by design.** The `reports` table holds the workload and its totals. Email and company live only in `leads`, so the public `/r/<id>` page can't show them, whatever the code does.
+- **Unguessable ids.** 10 random base-62 characters (about 59 bits, via `crypto.getRandomValues` with rejection sampling), so report URLs can't be enumerated.
+- **Recomputed on view.** The page re-runs the engine on the stored workload. The page, its metadata and the Open Graph image always agree. If a model is later removed from the catalogue, the report shows "not found" instead of wrong numbers.
+- **Not indexed.** Report pages send `noindex`: they are shared by link, not meant to be found by search.
+- **Same guards as the other endpoints.** zod validation and known models only, then a per-IP limit of 10 a minute and 60 a day, failing closed if Supabase is down.
+
