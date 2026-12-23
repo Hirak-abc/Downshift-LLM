@@ -193,7 +193,7 @@ function LineCard({ line, index }: { line: LineResult; index: number }) {
         </table>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[28rem] text-sm">
+          <table className="w-full min-w-md text-sm">
             <caption className="mb-2 text-left text-xs font-semibold tracking-wide text-neutral-600 uppercase">
               Top {line.options.length} options
             </caption>

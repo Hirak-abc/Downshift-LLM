@@ -47,3 +47,15 @@ A request to `/api/intake` passes these checks in order, cheapest first. A reque
 **Fail closed.** If Supabase is unreachable, the limits can't be checked, so the AI is refused (`unavailable`). The calculator itself runs entirely in the browser, so the tool keeps working with the AI off.
 
 **Key on the free tier.** The Gemini key is on Google's free tier, so the real cost is $0. The cap is there for the moment billing is turned on.
+
+## Lead capture
+
+Code: [src/app/api/leads/route.ts](src/app/api/leads/route.ts), [src/lib/leads.ts](src/lib/leads.ts), [supabase/migrations/0002_leads.sql](supabase/migrations/0002_leads.sql).
+
+One endpoint, `/api/leads`, stores two kinds of lead in the `leads` table: a Meterline quote request (shown when savings pass $1,000 a month) and a price-drop alert signup (shown when savings are under $50 a month).
+
+- **Savings are recomputed on the server.** The browser sends its workload, never its numbers. The route validates the workload and re-runs the engine, so a stored lead can't carry made-up savings.
+- **Checks, cheapest first:** zod validation (email, kind, optional company/role/spend band, 1–10 known models) → honeypot field (bots get `ok` and nothing is stored) → per-IP rate limit of 3 a minute and 10 a day (the same `hit_rate_limit` function as the intake) → insert.
+- **Fail closed.** If Supabase is unreachable the form says so and nothing is lost silently.
+- **Privacy.** Row-level security is on with no policies, so only the server's service key can read leads. IPs are stored only as the salted hash used for rate limiting.
+

@@ -7,6 +7,7 @@ import { formatUsd } from "@/lib/format";
 import type { IntakeField, IntakeResult } from "@/lib/intake/schema";
 import { clearInferred, newLine, updateWorkload, useWorkload } from "@/lib/workload-store";
 import { IntakeBox } from "./IntakeBox";
+import { MeterlineCta, PriceAlertSignup } from "./results/BandActions";
 import { Results } from "./results/Results";
 import { WorkloadEditor } from "./WorkloadEditor";
 
@@ -18,12 +19,14 @@ function lineErrors(line: WorkloadLine): string[] {
 
 export function Calculator() {
   const { lines, inferred, description } = useWorkload();
-  const [report, setReport] = useState<Report | null>(null);
+  // The lines are kept with the report so lead forms submit exactly what was calculated.
+  const [result, setResult] = useState<{ report: Report; lines: WorkloadLine[] } | null>(null);
+  const report = result?.report ?? null;
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const estimatedCount = lines.reduce((n, l) => n + (inferred[l.id]?.length ?? 0), 0);
 
   function change(id: string, field: IntakeField | "label", value: WorkloadLine[keyof WorkloadLine]) {
-    setReport(null);
+    setResult(null);
     updateWorkload((s) => ({
       ...s,
       lines: s.lines.map((l) => (l.id === id ? { ...l, [field]: value } : l)),
@@ -31,16 +34,16 @@ export function Calculator() {
     }));
   }
 
-  function extracted(result: IntakeResult) {
-    setReport(null);
+  function extracted(intake: IntakeResult) {
+    setResult(null);
     setErrors({});
     // Fresh ids so stored state never collides with an earlier extraction.
     const stamp = Date.now().toString(36);
-    const idMap = new Map(result.lines.map((l) => [l.id, `${l.id}-${stamp}`]));
+    const idMap = new Map(intake.lines.map((l) => [l.id, `${l.id}-${stamp}`]));
     updateWorkload((s) => ({
       ...s,
-      lines: result.lines.map((l) => ({ ...l, id: idMap.get(l.id)! })),
-      inferred: Object.fromEntries(Object.entries(result.inferred).map(([k, v]) => [idMap.get(k)!, v])),
+      lines: intake.lines.map((l) => ({ ...l, id: idMap.get(l.id)! })),
+      inferred: Object.fromEntries(Object.entries(intake.inferred).map(([k, v]) => [idMap.get(k)!, v])),
     }));
     document.getElementById("workload-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -49,10 +52,10 @@ export function Calculator() {
     const errs = Object.fromEntries(lines.map((l) => [l.id, lineErrors(l)]).filter(([, e]) => e.length > 0));
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
-      setReport(null);
+      setResult(null);
       return;
     }
-    setReport(evaluateWorkload(lines));
+    setResult({ report: evaluateWorkload(lines), lines });
     requestAnimationFrame(() =>
       document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );
@@ -79,11 +82,11 @@ export function Calculator() {
           errors={errors}
           onChange={change}
           onAdd={() => {
-            setReport(null);
+            setResult(null);
             updateWorkload((s) => ({ ...s, lines: [...s.lines, newLine(`line-${Date.now().toString(36)}`)] }));
           }}
           onRemove={(id) => {
-            setReport(null);
+            setResult(null);
             updateWorkload((s) => ({ ...s, lines: s.lines.filter((l) => l.id !== id) }));
           }}
         />
@@ -107,7 +110,18 @@ export function Calculator() {
         {report ? `Results ready: you could save ${formatUsd(report.totals.monthlySavings)} a month.` : ""}
       </p>
       <div id="results" className="scroll-mt-6">
-        {report && <Results report={report} />}
+        {result && (
+          <Results
+            report={result.report}
+            bandAction={
+              result.report.band === "high" ? (
+                <MeterlineCta lines={result.lines} />
+              ) : result.report.band === "low" ? (
+                <PriceAlertSignup lines={result.lines} />
+              ) : null
+            }
+          />
+        )}
       </div>
     </div>
   );
