@@ -52,11 +52,13 @@ A request to `/api/intake` passes these checks in order, cheapest first. A reque
 
 Code: [src/app/api/leads/route.ts](src/app/api/leads/route.ts), [src/lib/leads.ts](src/lib/leads.ts), [supabase/migrations/0002_leads.sql](supabase/migrations/0002_leads.sql).
 
-One endpoint, `/api/leads`, stores two kinds of lead in the `leads` table: a Meterline quote request (shown when savings pass $1,000 a month) and a price-drop alert signup (shown when savings are under $50 a month).
+One endpoint, `/api/leads`, stores three kinds of lead in the `leads` table: "Email me this report" (offered at every savings level), a Meterline quote request (shown when savings pass $1,000 a month) and a price-drop alert signup (shown when savings are under $50 a month).
 
 - **Savings are recomputed on the server.** The browser sends its workload, never its numbers. The route validates the workload and re-runs the engine, so a stored lead can't carry made-up savings.
 - **Checks, cheapest first:** zod validation (email, kind, optional company/role/spend band, 1–10 known models) → honeypot field (bots get `ok` and nothing is stored) → per-IP rate limit of 3 a minute and 10 a day (the same `hit_rate_limit` function as the intake) → insert.
 - **Fail closed.** If Supabase is unreachable the form says so and nothing is lost silently.
+- **Every lead gets a report and an email.** The route saves the workload as a report (see below), stores the lead with its `report_id`, then sends one email through Resend's REST API with the report link ([src/lib/email/report-email.ts](src/lib/email/report-email.ts), [src/lib/server/email.ts](src/lib/server/email.ts)). The email body holds only numbers the server computed and a URL it built, never user-typed text.
+- **A failed email never loses a lead.** The lead is saved first. If Resend is down, or `RESEND_API_KEY` isn't set, the user sees the report link on screen instead, and `email_sent` records `false` (failed) or `null` (not configured).
 - **Privacy.** Row-level security is on with no policies, so only the server's service key can read leads. IPs are stored only as the salted hash used for rate limiting.
 
 ## Shareable reports
@@ -68,4 +70,5 @@ Code: [src/app/api/reports/route.ts](src/app/api/reports/route.ts), [src/app/r/[
 - **Recomputed on view.** The page re-runs the engine on the stored workload. The page, its metadata and the Open Graph image always agree. If a model is later removed from the catalogue, the report shows "not found" instead of wrong numbers.
 - **Not indexed.** Report pages send `noindex`: they are shared by link, not meant to be found by search.
 - **Same guards as the other endpoints.** zod validation and known models only, then a per-IP limit of 10 a minute and 60 a day, failing closed if Supabase is down.
+- **Social cards.** `opengraph-image.tsx` and `twitter-image.tsx` in `src/app/r/[id]/` render a 1200×630 card with the savings figure, using `next/og`. The home page has a generic card, which unknown report ids also get. Both carry `twitter:card = summary_large_image`.
 

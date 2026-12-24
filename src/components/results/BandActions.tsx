@@ -47,3 +47,19 @@ export function PriceAlertSignup({ lines }: { lines: WorkloadLine[] }) {
     </div>
   );
 }
+
+/** Every savings level: send the report link to yourself. */
+export function EmailReport({ lines }: { lines: WorkloadLine[] }) {
+  return (
+    <div>
+      <p className="mb-3 text-sm font-medium text-neutral-800">Email me this report</p>
+      <LeadForm
+        kind="report"
+        lines={lines}
+        submitLabel="Send it"
+        privacyNote="We send one email with a link to this report. No newsletter."
+        successMessage="Sent. Check your inbox for the link to this report."
+      />
+    </div>
+  );
+}

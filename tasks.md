@@ -45,13 +45,14 @@ Legend: `[ ]` todo · `[x]` done · 🙋 = needs something from you
 - [x] 8 tests on the results view and pricing-source links (48 total)
 - [x] Above $1,000/month savings → prominent Meterline CTA; below $50/month → honest "you're efficient" + price-drop alert signup
 - [x] `/api/leads` endpoint + `leads` table: server recomputes savings, per-IP rate limit, honeypot, fails closed; 11 tests (59 total)
-- [ ] Lead form (email + optional company, role, spend band) saved in Supabase, rate-limited: form and backend done (used by the Meterline CTA); still to do: offer it at every savings level, e.g. "Email me this report"
-- [ ] 🙋 Run `supabase/migrations/0002_leads.sql` in the Supabase SQL Editor (after 0001)
-- [ ] Transactional email via Resend with the report link
+- [x] Lead form (email + optional company, role, spend band) saved in Supabase, rate-limited; "Email me this report" offered at every savings level
+- [x] 🙋 Run `supabase/migrations/0002_leads.sql` in the Supabase SQL Editor (after 0001)
+- [x] Transactional email via Resend with the report link (every lead saves a report; if sending fails the lead is kept and the link is shown on screen)
 - [x] Public report URL `/r/[id]` with email and company stripped: `reports` table never holds them; unguessable 10-char ids; "Copy share link" button; noindex; 16 tests (75 total)
-- [ ] 🙋 Run `supabase/migrations/0003_reports.sql` in the Supabase SQL Editor (after 0002)
-- [ ] Dynamic Open Graph image showing the savings figure, plus Twitter/X card tags
-- [ ] 🙋 Resend API key (and a verified sender domain, or Resend's test sender)
+- [x] 🙋 Run `supabase/migrations/0003_reports.sql` in the Supabase SQL Editor (after 0002)
+- [x] Dynamic Open Graph image showing the savings figure, plus Twitter/X card tags (generic card for the home page and unknown reports); 9 tests (84 total)
+- [x] 🙋 Run `supabase/migrations/0004_report_leads.sql` in the Supabase SQL Editor (after 0003)
+- [x] 🙋 Resend API key (and a verified sender domain, or Resend's test sender)
 
 ## Milestone 5 — Polish, deploy, write-ups
 - [ ] Landing page from `LANDING_COPY.md`; accessibility pass; Lighthouse mobile ≥ 85/90/90

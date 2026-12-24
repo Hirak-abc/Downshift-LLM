@@ -1,8 +1,11 @@
 /**
  * Lead capture, shared by the browser form and the /api/leads route.
  *
+ * - "report":      the user wants this report emailed to them (offered at every savings level).
  * - "meterline":   the user asked Meterline for a committed-capacity quote.
  * - "price_alert": the user wants an email when a model fitting their workload gets cheaper.
+ *
+ * Every lead also saves the workload as a report, so each email carries a link to it.
  *
  * The client sends its workload, never its savings figures: the server recomputes
  * them with the engine, so a stored lead can't carry made-up numbers.
@@ -10,7 +13,7 @@
 import { z } from "zod";
 import { WorkloadLineSchema, MAX_LINES } from "@/lib/domain";
 
-export const LEAD_KINDS = ["meterline", "price_alert"] as const;
+export const LEAD_KINDS = ["report", "meterline", "price_alert"] as const;
 export type LeadKind = (typeof LEAD_KINDS)[number];
 
 export const ROLES = ["engineer", "eng_lead", "founder", "finance_ops", "other"] as const;

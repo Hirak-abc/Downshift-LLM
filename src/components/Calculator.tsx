@@ -7,7 +7,7 @@ import { formatUsd } from "@/lib/format";
 import type { IntakeField, IntakeResult } from "@/lib/intake/schema";
 import { clearInferred, newLine, updateWorkload, useWorkload } from "@/lib/workload-store";
 import { IntakeBox } from "./IntakeBox";
-import { MeterlineCta, PriceAlertSignup } from "./results/BandActions";
+import { EmailReport, MeterlineCta, PriceAlertSignup } from "./results/BandActions";
 import { Results } from "./results/Results";
 import { ShareReport } from "./results/ShareReport";
 import { WorkloadEditor } from "./WorkloadEditor";
@@ -114,7 +114,12 @@ export function Calculator() {
         {result && (
           <Results
             report={result.report}
-            shareAction={<ShareReport key={result.stamp} lines={result.lines} />}
+            shareAction={
+              <div key={result.stamp} className="space-y-5">
+                <ShareReport lines={result.lines} />
+                <EmailReport lines={result.lines} />
+              </div>
+            }
             bandAction={
               result.report.band === "high" ? (
                 <MeterlineCta lines={result.lines} />

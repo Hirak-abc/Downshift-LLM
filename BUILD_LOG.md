@@ -28,11 +28,11 @@
 
 ## Day 3 — 2026-12-23
 
-**Hours worked:** _TODO (your real hours)_
+**Hours worked:** 4
 **Shipped today:** Most of Milestone 4. A full results page: headline savings, a lever chart in the order the engine applies them, a line-by-line breakdown with step-by-step costs, and the top 3 alternatives per line, each linked to the provider's official pricing page. Above $1,000/month in savings, a Meterline quote form; below $50, an honest "you're already running efficiently" note with a price-drop alert signup. Both go through a new `/api/leads` endpoint that recomputes the savings on the server, rate-limits per IP, catches bots with a honeypot and fails closed. Shareable report links at `/r/[id]`: the `reports` table has no email or company columns, ids are unguessable, and pages are `noindex`. 35 new tests (75 total).
-**Learned:** _TODO (in your own words)_
-**Stuck on:** _TODO (in your own words)_
-**Tomorrow:** _TODO_
+**Learned:** why one savings step can show as an added cost, and why the chart shows it instead of hiding it. Also: never trust savings numbers sent from the browser, and keep email and company out of the reports table entirely.
+**Stuck on:** the Vitest "failed to find the runner" error, caused by g: versus G:. Also: migration 0001 was already applied while tasks.md still listed it as todo, and the Supabase key can't create tables, so migrations have to be run by hand.
+**Tomorrow:** run migrations 0002–0004, add the Resend key and test the email, commit to finish Milestone 4, start Milestone 5, line up the customer conversations.
 
 <!-- Facts you may want to draw on (delete this comment once written):
 - A step in the engine can be negative: a model chosen on its fully optimised cost can cost more at list price, so the chart draws those bars hatched with a note instead of hiding them.
