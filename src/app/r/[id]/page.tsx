@@ -24,6 +24,8 @@ export async function generateMetadata({ params }: PageProps<"/r/[id]">): Promis
     // Reports are shared by link, not meant to be found by search.
     robots: { index: false, follow: true },
     openGraph: { title, description, url: reportPath(id), type: "article" },
+    // Images come from opengraph-image.tsx / twitter-image.tsx in this folder; setting them here would override those.
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

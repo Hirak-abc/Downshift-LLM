@@ -15,7 +15,11 @@ interface Props {
   tone?: "light" | "dark";
 }
 
-type Status = { state: "idle" } | { state: "sending" } | { state: "done" } | { state: "error"; message: string };
+type Status =
+  | { state: "idle" }
+  | { state: "sending" }
+  | { state: "done"; emailSent: boolean; reportUrl?: string }
+  | { state: "error"; message: string };
 
 export function LeadForm({ kind, lines, submitLabel, privacyNote, successMessage, tone = "light" }: Props) {
   const id = useId();
@@ -42,8 +46,10 @@ export function LeadForm({ kind, lines, submitLabel, privacyNote, successMessage
         }),
         signal: AbortSignal.timeout(15_000),
       });
-      const body = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
-      if (res.ok && body?.ok) setStatus({ state: "done" });
+      const body = (await res.json().catch(() => null)) as
+        | { ok?: boolean; message?: string; emailSent?: boolean; reportUrl?: string }
+        | null;
+      if (res.ok && body?.ok) setStatus({ state: "done", emailSent: body.emailSent !== false, reportUrl: body.reportUrl });
       else setStatus({ state: "error", message: body?.message ?? "Something went wrong. Please try again." });
     } catch {
       setStatus({ state: "error", message: "We couldn't reach the server. Please try again." });
@@ -51,9 +57,21 @@ export function LeadForm({ kind, lines, submitLabel, privacyNote, successMessage
   }
 
   if (status.state === "done") {
+    const box = `rounded-lg px-4 py-3 text-sm ${dark ? "bg-white/10 text-white" : "bg-emerald-50 text-emerald-900"}`;
+    if (status.emailSent || !status.reportUrl) {
+      return (
+        <p role="status" className={`${box} font-medium`}>
+          ✓ {successMessage}
+        </p>
+      );
+    }
+    // Saved, but the email didn't go out: hand over the link so nothing is lost.
     return (
-      <p role="status" className={`rounded-lg px-4 py-3 text-sm font-medium ${dark ? "bg-white/10 text-white" : "bg-emerald-50 text-emerald-900"}`}>
-        ✓ {successMessage}
+      <p role="status" className={box}>
+        <span className="font-medium">✓ Saved.</span> We couldn&apos;t send the email just now, so here&apos;s your report:{" "}
+        <a href={status.reportUrl} className="font-medium break-all underline underline-offset-2">
+          {status.reportUrl}
+        </a>
       </p>
     );
   }
