@@ -1,6 +1,88 @@
 # Architecture
 
-_The system diagram, data flow, stack choice, LLM cost bounds and the 10k-reports-a-day plan arrive in Milestone 5. The cost engine is described below._
+Downshift is one Next.js app on Vercel, with Supabase (Postgres) for storage and rate limits, Gemini for the optional plain-English intake, and Resend for email. The cost engine runs in the browser, so the core calculation needs no server at all.
+
+## System diagram
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[Landing page + calculator]
+    ENG[Cost engine<br/>pure TypeScript]
+    LS[(localStorage<br/>workload draft)]
+    UI <--> ENG
+    UI <--> LS
+  end
+
+  subgraph Vercel["Vercel (Next.js 16)"]
+    INTAKE["/api/intake"]
+    LEADS["/api/leads"]
+    REPORTS["/api/reports"]
+    PAGE["/r/[id] page<br/>+ OG / Twitter images"]
+  end
+
+  subgraph Supabase["Supabase Postgres"]
+    RL[(rate_limits<br/>llm_spend)]
+    RT[(reports<br/>no PII)]
+    LT[(leads)]
+  end
+
+  GEM[Gemini API]
+  RES[Resend API]
+
+  UI -- "plain-English description" --> INTAKE
+  INTAKE -- "rate limit + budget reserve" --> RL
+  INTAKE -- "JSON-schema request" --> GEM
+  UI -- "workload + email" --> LEADS
+  UI -- "workload" --> REPORTS
+  LEADS --> RL
+  LEADS --> RT
+  LEADS --> LT
+  LEADS -- "report link" --> RES
+  REPORTS --> RL
+  REPORTS --> RT
+  PAGE -- "read workload, re-run engine" --> RT
+```
+
+## Data flow
+1. **Describe.** The user fills in the form, or types a description. With AI fill-in, `/api/intake` checks the kill switch, input length, per-IP rate limit and daily budget, then asks Gemini for JSON matching a schema. The answer is validated with zod, clamped, and shown in the form with "estimated" marks for the user to review. Nothing is stored.
+2. **Calculate.** The engine runs in the browser on the reviewed workload. No request leaves the browser for this step, and the draft is kept in `localStorage`.
+3. **Share or email (optional).** "Copy share link" posts the workload to `/api/reports`, which re-validates it and stores it under a random 10-character id. A lead form posts the workload and email to `/api/leads`, which stores a report and a lead, then emails the link through Resend.
+4. **View a shared report.** `/r/[id]` loads the stored workload and re-runs the same engine on the server, so the page, its metadata and its social card always agree.
+
+## Stack choice
+| Choice | Why | Trade-off |
+| --- | --- | --- |
+| **Next.js (App Router) on Vercel** | One codebase for the static landing page, API routes, server-rendered report pages and generated OG images. Free hobby tier, deploys from GitHub. | Tied to Vercel's serverless model; long-running jobs (price-drop alerts) will need a cron or queue. |
+| **Engine in the browser** | Instant results, zero server cost per calculation, works even when every backend service is down. | The catalogue ships to the client (a few KB); prices update only on deploy. |
+| **Supabase Postgres** | Atomic rate limits and budget reservation as SQL functions; row-level security keeps leads private; free tier is plenty. | Every guarded request makes one or two database round-trips. |
+| **Gemini Flash-Lite for intake** | Native JSON-schema output, low price, and a free tier, so the real cost today is $0. | A second vendor; the intake is optional, so its outage only disables AI fill-in. |
+| **Resend over its REST API** | Simple transactional email; plain `fetch`, no SDK dependency. | The test sender only reaches the account owner; a verified domain is needed for launch. |
+| **zod everywhere** | One schema shared by the form, the LLM validator, every API route and the engine. | None worth mentioning. |
+
+## LLM cost bounds
+Only the intake calls an LLM. Everything else is plain code.
+- **Per call, worst case:** the prompt plus the maximum 1,500-character description, with 2x headroom on the token estimate, plus the 2,048-token output cap, at Gemini 3.5 Flash-Lite list price ($0.30 in / $2.50 out per 1M tokens): **about $0.006**. This is the amount reserved against the daily cap before each call.
+- **Per call, typical:** about 1,200 input tokens and 200–300 output tokens: **about $0.001**.
+- **Per day:** hard-capped by `LLM_DAILY_BUDGET_USD` (default $2), clamped in code to **at most $5**. Because the reservation is the worst case, $5 covers at least ~830 AI fill-ins a day, and real spend is roughly a sixth of what is reserved.
+- **Per IP:** 5 calls a minute and 30 a day, so one user can't drain the budget.
+- **Today:** the key is on Google's free tier, so actual spend is $0.
+
+## Handling 10,000 reports a day
+"Reports" here means calculations. What each part of the system does at that volume:
+
+| Part | Load at 10k/day | Holds up? | What to change |
+| --- | --- | --- | --- |
+| **Calculation** | 10k engine runs | Yes: they happen in browsers | Nothing |
+| **Landing page** | ~10k+ page views | Yes: statically prerendered, served from Vercel's CDN | Nothing |
+| **AI intake** | If ~30% use it: ~3,000 calls/day | **No, as built.** Worst-case reservation lets ~830 calls fit under $5/day | Read Gemini's `usageMetadata` after each call and refund the unused part of the reservation, so the cap tracks real spend (~$0.001/call → ~4,000+ calls under $5). Past that, AI fill-in falls back to the form by design |
+| **Share links and leads** | If ~10% share and ~3% leave an email: ~1,000 reports + ~300 leads/day | Yes: a few thousand small inserts a day is trivial for Postgres | Nothing |
+| **Rate-limit table** | One upsert per guarded request | Yes, but `hit_rate_limit` also deletes old windows on every call | Move cleanup to a daily `pg_cron` job, and add an index on `window_start` |
+| **Email** | ~300 emails/day | **No, on Resend's free tier**, which caps daily sends | Move to a paid Resend plan and a verified domain |
+| **OG images** | One render per new share, when a social site first fetches it | Yes | Add long `Cache-Control` headers so crawlers and CDNs reuse renders |
+| **Serverless functions** | A few thousand short invocations/day | Yes, within Vercel hobby limits; Pro if traffic grows further | — |
+
+The two real limits at 10k/day are the LLM reservation logic and the email plan. Both are a configuration or a small code change, not a redesign.
 
 ## Cost engine
 

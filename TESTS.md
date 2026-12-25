@@ -1,6 +1,10 @@
 # Tests
 
-Run everything with `npm run test` (Vitest, about 1 second). There are 40 tests. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs lint, type-check and tests on every push to `main`.
+Run everything with `npm run test` (Vitest, about 1 second). There are **84 tests in 12 files**. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs lint, type-check and tests on every push to `main` and on every pull request.
+
+Every endpoint test replaces Supabase, Gemini and Resend with test doubles, so the suite runs in CI without any keys.
+
+> **Windows note:** run the tests from `G:\Credex` (capital drive letter). From `g:\Credex` every suite fails with "Vitest failed to find the runner", because the lowercase path makes Vitest load twice.
 
 Run one file with `npx vitest run <file>`.
 
@@ -73,3 +77,64 @@ Gemini and Supabase are replaced with test doubles, so these tests run in CI wit
 | Test | What it proves |
 | --- | --- |
 | contains the exact system prompt the code sends | PROMPTS.md shows the real prompt |
+
+## Results view: `src/lib/report-view.test.ts`
+| Test | What it proves |
+| --- | --- |
+| leverRows › lists the four self-serve levers in engine order, then the optional commit | The chart shows levers in the order they're applied, with Meterline's commit kept apart |
+| leverRows › self-serve rows add up to the headline monthly saving | The chart and the headline can never disagree |
+| savingsShare › is 0 for a zero-spend workload instead of NaN | No "NaN%" on screen for an empty workload |
+| savingsShare › is between 0 and 1 for a normal workload | The percentage cut is sane |
+| stepRows › starts at today's cost and ends at the optimised cost… | The step-by-step table chains exactly from one step to the next |
+| stepRows › only shows a routing step when the engine routes | No empty "Route 30%" row for lines that aren't routed |
+
+## Pricing source links: `src/lib/pricing/sources.test.ts`
+| Test | What it proves |
+| --- | --- |
+| links every provider to the same official page PRICING_SOURCES.md cites | The "pricing" links on the results page match the documented sources |
+| uses the check date PRICING_SOURCES.md states | The "prices checked on" date shown to users matches the docs |
+
+## Leads endpoint: `src/app/api/leads/route.test.ts`
+| Test | What it proves |
+| --- | --- |
+| stores a lead with savings recomputed by the server, not sent by the client | A `monthlySavings` field sent by the browser is ignored; the stored figure comes from the engine. Email is lowercased and trimmed |
+| accepts an email-only price alert | Optional fields really are optional |
+| rejects a bad email / unknown kind / no workload / unknown model / unknown role / non-JSON body | Bad input never reaches the rate limiter, the database or the email sender |
+| pretends to succeed for bots that fill the honeypot, and stores nothing | Bots get no signal; nothing is saved or sent |
+| refuses when rate-limited | 429, and nothing is saved |
+| fails closed when the database is unavailable | If the rate limiter, the report insert or the lead insert fails, the user gets a clear 503 and no email is sent |
+| emails the report link to the address given, and records that it was sent | The email goes to the submitted address, with the report link in HTML and text |
+| keeps the lead and returns the link when the email fails | A Resend failure never loses the lead; the link is returned for the UI to show |
+| records 'not attempted' when email isn't configured | `email_sent` is `null`, not `false`, when there is no API key |
+
+## Reports endpoint: `src/app/api/reports/route.test.ts`
+| Test | What it proves |
+| --- | --- |
+| stores only the workload and returns the public link | Even if the browser sends an email or company, they never reach `createReport` |
+| rejects no lines / an unknown model / a malformed line / a non-JSON body | Validation runs before the rate limiter and the database |
+| refuses when rate-limited | 429 |
+| fails closed when the database is unavailable | 503 with a clear reason |
+
+## Report ids and links: `src/lib/reports.test.ts`
+| Test | What it proves |
+| --- | --- |
+| makes 10-character base-62 ids that the schema and the database check accept | The id format matches the `reports.id` check constraint |
+| does not repeat across many draws | 5,000 ids, no collisions |
+| uses every character of the alphabet | Rejection sampling leaves no character out (no modulo bias) |
+| ReportIdSchema › rejects malformed ids, including `../../etc/` | Bad ids never reach the database query |
+| reportUrl › joins the site URL and path without a double slash | Email and share links are well-formed whatever `NEXT_PUBLIC_SITE_URL` ends with |
+
+## Report emails: `src/lib/email/report-email.test.ts`
+| Test | What it proves |
+| --- | --- |
+| puts the report link and the figures in both the HTML and text (for each lead kind) | Every email carries the link and the three figures, in both formats |
+| leads with the savings figure for an emailed report | The subject line shows the number people care about |
+| escapes the link in HTML | A hostile URL can't inject markup |
+| does not promise a sales call in a price-alert email | Low-savings users are told plainly there are no sales calls |
+
+## Checked by hand (not automated)
+- **Lighthouse, mobile, production build** (`npm run build && npm start`): 93 performance, 100 accessibility, 100 best practices, 100 SEO.
+- **End to end with real services:** calculated a workload, created a share link and opened it, submitted "Email me this report", received the email and opened its link; the `leads` row shows `email_sent = true`.
+- **Report pages:** unknown, malformed and path-traversal ids all return 404 with `noindex`.
+- **Social cards:** the savings card and the generic card render at 1200×630; `og:image`, `twitter:card` and `twitter:image` are in the page head.
+

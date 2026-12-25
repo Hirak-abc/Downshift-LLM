@@ -23,11 +23,11 @@ interface Props {
 }
 
 const inputClass =
-  "w-full rounded-lg border bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none";
+  "h-11 w-full rounded-lg border bg-white px-3 text-base focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none sm:text-sm";
 
 function Estimated() {
   return (
-    <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-amber-900 uppercase">
+    <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
       estimated
     </span>
   );
@@ -78,7 +78,7 @@ export function WorkloadEditor({ lines, inferred, errors, onChange, onAdd, onRem
                 onChange={(e) => onChange(line.id, f, Math.min(100, Math.max(0, Number(e.target.value) || 0)) / 100)}
                 className={`${inputClass} ${border(f)} pr-8`}
               />
-              <span className="pointer-events-none absolute top-2 right-3 text-sm text-neutral-500">%</span>
+              <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-neutral-500">%</span>
             </div>
             <p id={fid(`${f}-hint`)} className="mt-1 text-xs text-neutral-500">
               {hint}
@@ -87,9 +87,9 @@ export function WorkloadEditor({ lines, inferred, errors, onChange, onAdd, onRem
         );
 
         return (
-          <fieldset key={line.id} className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+          <fieldset key={line.id} className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
             <legend className="sr-only">Workload {index + 1}</legend>
-            <div className="mb-4 flex items-start gap-3">
+            <div className="mb-6 flex items-start gap-3 border-b border-neutral-100 pb-4">
               <div className="flex-1">
                 <label htmlFor={fid("label")} className="sr-only">
                   Workload name
@@ -100,7 +100,7 @@ export function WorkloadEditor({ lines, inferred, errors, onChange, onAdd, onRem
                   maxLength={80}
                   placeholder={`Workload ${index + 1} (e.g. Support bot)`}
                   onChange={(e) => onChange(line.id, "label", e.target.value)}
-                  className="w-full border-0 border-b border-transparent p-0 pb-1 text-base font-semibold hover:border-neutral-300 focus:border-emerald-600 focus:ring-0 focus:outline-none"
+                  className="w-full rounded-md border-0 bg-transparent px-0 py-1 text-lg font-semibold placeholder:text-neutral-400 focus:ring-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
                 />
               </div>
               {lines.length > 1 && (
@@ -114,7 +114,7 @@ export function WorkloadEditor({ lines, inferred, errors, onChange, onAdd, onRem
               )}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
               <div className="sm:col-span-2 lg:col-span-1">
                 {label("modelId", "Current model")}
                 <select
@@ -187,7 +187,7 @@ export function WorkloadEditor({ lines, inferred, errors, onChange, onAdd, onRem
         <button
           type="button"
           onClick={onAdd}
-          className="w-full rounded-2xl border-2 border-dashed border-neutral-300 py-3 text-sm font-medium text-neutral-700 hover:border-emerald-600 hover:text-emerald-800"
+          className="h-12 w-full rounded-2xl border border-dashed border-neutral-300 bg-white/50 text-sm font-semibold text-neutral-700 hover:border-accent hover:bg-white hover:text-accent"
         >
           + Add another workload
         </button>

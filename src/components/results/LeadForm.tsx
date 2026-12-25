@@ -57,7 +57,7 @@ export function LeadForm({ kind, lines, submitLabel, privacyNote, successMessage
   }
 
   if (status.state === "done") {
-    const box = `rounded-lg px-4 py-3 text-sm ${dark ? "bg-white/10 text-white" : "bg-emerald-50 text-emerald-900"}`;
+    const box = `rounded-lg px-4 py-3 text-sm ${dark ? "bg-white/10 text-white" : "bg-accent-soft text-accent-strong"}`;
     if (status.emailSent || !status.reportUrl) {
       return (
         <p role="status" className={`${box} font-medium`}>
@@ -76,19 +76,28 @@ export function LeadForm({ kind, lines, submitLabel, privacyNote, successMessage
     );
   }
 
-  const label = `mb-1 block text-sm font-medium ${dark ? "text-emerald-50" : "text-neutral-800"}`;
-  const input = `w-full rounded-lg border px-3 py-2 text-sm text-neutral-900 focus:ring-2 focus:outline-none ${
-    dark ? "border-transparent bg-white focus:ring-white/60" : "border-neutral-300 bg-white focus:border-emerald-600 focus:ring-emerald-600/20"
+  const label = `mb-1 block text-sm font-medium ${dark ? "text-accent-soft" : "text-neutral-800"}`;
+  const input = `h-11 w-full rounded-lg border px-3 text-base text-ink focus:ring-4 focus:outline-none sm:text-sm ${
+    dark ? "border-transparent bg-white focus:ring-white/40" : "border-neutral-300 bg-white focus:border-accent focus:ring-accent/15"
   }`;
 
   return (
     <form onSubmit={submit} className="space-y-3">
       <div className={withDetails ? "grid gap-3 sm:grid-cols-2" : "flex flex-col gap-3 sm:flex-row sm:items-end"}>
         <div className="flex-1">
-          <label htmlFor={`${id}-email`} className={label}>
+          <label htmlFor={`${id}-email`} className={withDetails ? label : "sr-only"}>
             Work email
           </label>
-          <input id={`${id}-email`} name="email" type="email" required maxLength={254} autoComplete="email" className={input} />
+          <input
+            id={`${id}-email`}
+            name="email"
+            type="email"
+            required
+            maxLength={254}
+            autoComplete="email"
+            placeholder={withDetails ? undefined : "you@company.com"}
+            className={input}
+          />
         </div>
         {withDetails && (
           <>
@@ -139,7 +148,7 @@ export function LeadForm({ kind, lines, submitLabel, privacyNote, successMessage
           {status.message}
         </p>
       )}
-      <p className={`text-xs ${dark ? "text-emerald-100" : "text-neutral-600"}`}>{privacyNote}</p>
+      <p className={`text-xs ${dark ? "text-accent-soft" : "text-neutral-600"}`}>{privacyNote}</p>
     </form>
   );
 }
@@ -149,8 +158,8 @@ function SubmitButton({ dark, sending, label }: { dark: boolean; sending: boolea
     <button
       type="submit"
       disabled={sending}
-      className={`rounded-lg px-5 py-2 text-sm font-semibold whitespace-nowrap disabled:opacity-60 ${
-        dark ? "bg-white text-emerald-950 hover:bg-emerald-50" : "bg-neutral-900 text-white hover:bg-neutral-700"
+      className={`inline-flex h-11 items-center justify-center rounded-lg px-5 text-sm font-semibold whitespace-nowrap disabled:opacity-60 ${
+        dark ? "bg-white text-ink hover:bg-accent-soft" : "bg-ink text-white hover:bg-ink/85"
       }`}
     >
       {sending ? "Sending…" : label}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MeterlineCta, PriceAlertSignup } from "@/components/results/BandActions";
+import { SiteFooter, SiteHeader } from "@/components/landing/Landing";
 import { Results } from "@/components/results/Results";
 import { evaluateWorkload } from "@/lib/engine/engine";
 import { formatUsd } from "@/lib/format";
@@ -36,39 +37,30 @@ export default async function SharedReportPage({ params }: PageProps<"/r/[id]">)
   const report = evaluateWorkload(stored.lines);
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
-      <header className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-        <Link href="/" className="text-sm font-semibold tracking-wide text-emerald-800 uppercase">
-          Downshift
-        </Link>
-        <p className="text-sm text-neutral-600">Created {dateFormat.format(new Date(stored.createdAt))}</p>
-      </header>
-
-      <Results
-        report={report}
-        variant="shared"
-        bandAction={
-          report.band === "high" ? (
-            <MeterlineCta lines={stored.lines} />
-          ) : report.band === "low" ? (
-            <PriceAlertSignup lines={stored.lines} />
-          ) : null
-        }
-      />
-
-      <aside className="mt-8 rounded-2xl bg-neutral-900 p-6 text-white">
-        <h2 className="text-xl font-semibold">What would your LLM bill look like?</h2>
-        <p className="mt-2 text-neutral-300">
-          Describe your workload in plain English or fill in a short form. Free, no login, every price linked to its
-          source.
-        </p>
-        <Link
-          href="/"
-          className="mt-4 inline-block rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-neutral-900 hover:bg-neutral-100"
-        >
-          Run your own numbers →
-        </Link>
-      </aside>
-    </main>
+    <>
+      <SiteHeader />
+      <main id="main" className="flex-1 bg-paper">
+        <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+          <p className="mb-6 text-sm text-neutral-600">
+            Shared report · created {dateFormat.format(new Date(stored.createdAt))} ·{" "}
+            <Link href="/#calculator" className="font-semibold text-accent underline-offset-4 hover:underline">
+              Run your own numbers
+            </Link>
+          </p>
+          <Results
+            report={report}
+            variant="shared"
+            bandAction={
+              report.band === "high" ? (
+                <MeterlineCta lines={stored.lines} />
+              ) : report.band === "low" ? (
+                <PriceAlertSignup lines={stored.lines} />
+              ) : null
+            }
+          />
+        </div>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

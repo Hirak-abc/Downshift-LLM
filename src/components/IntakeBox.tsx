@@ -57,11 +57,14 @@ export function IntakeBox({ description, onDescriptionChange, onExtracted }: Pro
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
-      <label htmlFor="intake" className="block text-base font-semibold">
-        Describe your LLM usage in plain English
-      </label>
-      <p id="intake-help" className="mt-1 text-sm text-neutral-600">
+    <form onSubmit={submit} className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor="intake" className="font-display text-2xl font-semibold tracking-tight">
+          Describe it in plain English
+        </label>
+        <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-strong">Fastest</span>
+      </div>
+      <p id="intake-help" className="mt-2 text-neutral-600">
         We&apos;ll fill in the form for you. You review every value before anything is calculated.
       </p>
       <textarea
@@ -72,13 +75,13 @@ export function IntakeBox({ description, onDescriptionChange, onExtracted }: Pro
         maxLength={MAX_DESCRIPTION_CHARS}
         rows={4}
         placeholder={EXAMPLE}
-        className="mt-3 w-full resize-y rounded-lg border border-neutral-300 p-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
+        className="mt-5 w-full resize-y rounded-xl border border-neutral-300 bg-white p-4 text-base leading-relaxed placeholder:text-neutral-400 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none"
       />
-      <div className="mt-3 flex flex-wrap items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-4">
         <button
           type="submit"
           disabled={tooShort || status.kind === "loading"}
-          className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-11 items-center rounded-lg bg-ink px-5 text-sm font-semibold text-white hover:bg-ink/85 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-600"
         >
           {status.kind === "loading" ? "Reading your description…" : "Fill in the form for me"}
         </button>
@@ -86,7 +89,7 @@ export function IntakeBox({ description, onDescriptionChange, onExtracted }: Pro
           <button
             type="button"
             onClick={() => onDescriptionChange(EXAMPLE)}
-            className="text-sm font-medium text-emerald-800 underline underline-offset-2"
+            className="text-sm font-semibold text-accent underline-offset-4 hover:underline"
           >
             Use an example
           </button>
@@ -97,12 +100,12 @@ export function IntakeBox({ description, onDescriptionChange, onExtracted }: Pro
       </div>
       <div aria-live="polite" className="mt-3 text-sm">
         {status.kind === "error" && (
-          <p role="alert" className="rounded-lg bg-amber-50 p-3 text-amber-900">
+          <p role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-amber-900 ring-1 ring-amber-200">
             {status.message}
           </p>
         )}
         {status.kind === "done" && (
-          <p className="rounded-lg bg-emerald-50 p-3 text-emerald-900">
+          <p className="rounded-lg bg-accent-soft px-4 py-3 text-accent-strong ring-1 ring-accent-line">
             Filled in {status.count} workload {status.count === 1 ? "line" : "lines"} below. Values marked{" "}
             <strong>estimated</strong> are our guesses: please check them.
           </p>

@@ -34,10 +34,10 @@
 **Stuck on:** the Vitest "failed to find the runner" error, caused by g: versus G:. Also: migration 0001 was already applied while tasks.md still listed it as todo, and the Supabase key can't create tables, so migrations have to be run by hand.
 **Tomorrow:** run migrations 0002–0004, add the Resend key and test the email, commit to finish Milestone 4, start Milestone 5, line up the customer conversations.
 
-<!-- Facts you may want to draw on (delete this comment once written):
-- A step in the engine can be negative: a model chosen on its fully optimised cost can cost more at list price, so the chart draws those bars hatched with a note instead of hiding them.
-- Leads never trust numbers from the browser: the client sends its workload and the server re-runs the engine.
-- Public reports can't leak email or company because the table has no columns for them, not because the code filters them.
-- Vitest failed every suite ("failed to find the runner") when run from g:\Credex; it works from G:\Credex. Windows drive-letter case made it load twice.
-- Migration 0001 was already applied; 0002 (leads) and 0003 (reports) still need running.
--->
+## Day 4 — 2026-12-24
+
+**Hours worked:** 4
+**Shipped today:** Finished Milestone 4. "Email me this report" at every savings level; every lead (report, Meterline quote, price alert) now saves a report and emails its link through Resend, and if the email fails the lead is still saved and the link is shown on screen. Dynamic Open Graph and Twitter/X images showing the savings figure for shared reports, plus a generic card for the home page. Migration 0004 for the new lead kind and `email_sent`. 9 new tests (84 total). Opened and merged PR #2 with all of Milestone 4.
+**Learned:** Resend's test sender only delivers to the email on your own Resend account, so a real domain is needed before launch. A failed email shouldn't lose a lead, so the lead is saved first and the email is sent after. Merging with "Squash and merge" would have collapsed the commits into one dated the merge day, so I used a merge commit to keep each day's commits.
+**Stuck on:** Email links and preview images use `NEXT_PUBLIC_SITE_URL`, which is still `localhost`, so they only work for others once it's set in Vercel.
+**Tomorrow:** Milestone 5: landing page, accessibility and Lighthouse pass, Vercel deploy. Share the screener form and book the three customer conversations.

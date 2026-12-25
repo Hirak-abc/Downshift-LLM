@@ -12,7 +12,7 @@ export function MeterlineCta({ lines }: { lines: WorkloadLine[] }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-lg bg-white px-6 py-3 text-base font-semibold text-emerald-950 shadow-sm hover:bg-emerald-50"
+        className="rounded-lg bg-white px-6 py-3 text-base font-semibold text-ink shadow-sm hover:bg-accent-soft"
       >
         Get my Meterline quote →
       </button>
@@ -34,7 +34,7 @@ export function MeterlineCta({ lines }: { lines: WorkloadLine[] }) {
 export function PriceAlertSignup({ lines }: { lines: WorkloadLine[] }) {
   return (
     <div>
-      <p className="mb-3 text-sm font-medium text-neutral-800">
+      <p className="mb-3 text-sm font-semibold text-ink">
         Want to know when a model that fits this workload gets cheaper?
       </p>
       <LeadForm
@@ -52,7 +52,7 @@ export function PriceAlertSignup({ lines }: { lines: WorkloadLine[] }) {
 export function EmailReport({ lines }: { lines: WorkloadLine[] }) {
   return (
     <div>
-      <p className="mb-3 text-sm font-medium text-neutral-800">Email me this report</p>
+      <p className="mb-3 text-sm font-semibold text-ink">Email me this report</p>
       <LeadForm
         kind="report"
         lines={lines}

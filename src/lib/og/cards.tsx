@@ -9,9 +9,9 @@ import { formatUsd } from "@/lib/format";
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
-const INK = "#171717";
+const INK = "#10131a";
 const MUTED = "#525252";
-const ACCENT = "#065f46";
+const ACCENT = "#0b4f8a";
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
