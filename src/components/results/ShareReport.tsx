@@ -50,7 +50,7 @@ export function ShareReport({ lines }: { lines: WorkloadLine[] }) {
         type="button"
         onClick={share}
         disabled={s.state === "saving"}
-        className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-900 hover:bg-neutral-50 disabled:opacity-60"
+        className="inline-flex h-11 items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 text-sm font-semibold text-ink shadow-sm hover:border-neutral-400 hover:bg-paper disabled:opacity-60"
       >
         {s.state === "saving" ? "Creating link…" : s.state === "ready" && s.copied ? "✓ Link copied" : "Copy share link"}
       </button>
@@ -62,7 +62,7 @@ export function ShareReport({ lines }: { lines: WorkloadLine[] }) {
               value={s.url}
               aria-label="Share link"
               onFocus={(e) => e.currentTarget.select()}
-              className="w-72 max-w-full rounded border border-neutral-200 bg-neutral-50 px-2 py-1 font-mono text-xs text-neutral-800"
+              className="h-9 w-72 max-w-full rounded-md border border-neutral-200 bg-paper px-2 font-mono text-xs text-neutral-800"
             />
             <span className="ml-2">Anyone with the link sees the numbers, never your email.</span>
           </>

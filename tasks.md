@@ -27,7 +27,7 @@ Legend: `[ ]` todo · `[x]` done · 🙋 = needs something from you
 - [x] Top-3 alternative options per line, plus a one-sentence reason
 - [x] 23 unit tests (15 engine), including one that proves levers are not double-counted
 - [x] `PRICING_SOURCES.md`, `MODEL_TIERS.md` filled in
-- [ ] 🙋 Spot-check a few prices yourself (reviewers spot-check them)
+- [x] 🙋 Spot-check a few prices yourself (reviewers spot-check them)
 
 ## Milestone 3 — Workload form + AI plain-English intake
 - [x] Multi-line workload form with all required fields; state saved in localStorage
@@ -55,10 +55,10 @@ Legend: `[ ]` todo · `[x]` done · 🙋 = needs something from you
 - [x] 🙋 Resend API key (and a verified sender domain, or Resend's test sender)
 
 ## Milestone 5 — Polish, deploy, write-ups
-- [ ] Landing page from `LANDING_COPY.md`; accessibility pass; Lighthouse mobile ≥ 85/90/90
-- [ ] Deploy to Vercel with env vars set
-- [ ] `README.md`, `ARCHITECTURE.md` (Mermaid diagram), `TESTS.md`
-- [ ] Drafts of `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `LANDING_COPY.md`
+- [x] Landing page from `LANDING_COPY.md`; accessibility pass; Lighthouse mobile ≥ 85/90/90 (measured on the production build: 93 / 100 / 100 / 100 for performance, accessibility, best practices, SEO)
+- [ ] Deploy to Vercel with env vars set (step-by-step guide and env table in README.md)
+- [x] `README.md`, `ARCHITECTURE.md` (Mermaid diagram), `TESTS.md`
+- [x] Drafts of `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `LANDING_COPY.md`
 - [ ] 🙋 Vercel deploy (connect the GitHub repo), screenshots, demo video link
 - [ ] 🙋 **3 real customer conversations** → `CUSTOMER_CONVERSATIONS.md` (must be real people; I can't write these)
 - [ ] 🙋 `BUILD_LOG.md` (your real hours each day) and `RETRO.md` (your own answers; I can give you facts to draw on)

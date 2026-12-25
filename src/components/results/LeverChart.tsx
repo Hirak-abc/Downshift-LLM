@@ -23,7 +23,7 @@ export function LeverChart({ rows, total }: { rows: LeverRow[]; total: number })
         return (
           <li
             key={r.key}
-            className={`relative grid grid-cols-[9.5rem_1fr] items-center gap-3 rounded-md px-1 py-1 outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 sm:grid-cols-[11rem_1fr] ${r.optional ? "mt-4 border-t border-dashed border-neutral-200 pt-4" : ""}`}
+            className={`relative grid grid-cols-[9.5rem_1fr] items-center gap-3 rounded-md px-1 py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent sm:grid-cols-[11rem_1fr] ${r.optional ? "mt-4 border-t border-dashed border-neutral-200 pt-4" : ""}`}
             tabIndex={0}
             aria-label={`${r.label}: ${value} a month. ${r.detail}`}
             onMouseEnter={() => setActive(r.key)}
@@ -33,24 +33,24 @@ export function LeverChart({ rows, total }: { rows: LeverRow[]; total: number })
           >
             <span className="text-sm text-neutral-700">{r.label}</span>
             <span className="flex min-w-0 items-center gap-2">
-              <span className="relative h-5 flex-1">
+              <span className="relative h-3 flex-1 rounded-full bg-neutral-100">
                 <span
-                  className={`absolute inset-y-0 left-0 rounded-r ${
+                  className={`absolute inset-y-0 left-0 rounded-full ${
                     negative
                       ? "bg-[repeating-linear-gradient(45deg,#a3a3a3_0_3px,transparent_3px_6px)]"
                       : r.optional
                         ? "bg-neutral-400"
-                        : "bg-emerald-700"
+                        : "bg-accent"
                   } ${isActive ? "opacity-80" : ""}`}
                   style={{ width: `${width}%` }}
                 />
               </span>
-              <span className="w-24 shrink-0 text-right text-sm font-medium text-neutral-900 tabular-nums">{value}</span>
+              <span className="w-24 shrink-0 text-right text-sm font-semibold text-ink tabular-nums">{value}</span>
             </span>
             {isActive && (
               <span
                 role="tooltip"
-                className="pointer-events-none absolute top-full left-40 z-10 mt-1 w-72 rounded-lg bg-neutral-900 px-3 py-2 text-xs leading-relaxed text-white shadow-lg sm:left-48"
+                className="pointer-events-none absolute top-full left-40 z-10 mt-1 w-72 rounded-lg bg-ink px-3 py-2 text-xs leading-relaxed text-white shadow-lg sm:left-48"
               >
                 <span className="font-semibold">
                   {r.label}: {value}/mo

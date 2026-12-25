@@ -63,18 +63,24 @@ export function Calculator() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <IntakeBox
         description={description}
         onDescriptionChange={(v) => updateWorkload((s) => ({ ...s, description: v }))}
         onExtracted={extracted}
       />
 
-      <section id="workload-form" aria-labelledby="workload-heading" className="scroll-mt-6">
+      <div className="flex items-center gap-4 text-sm text-neutral-600" aria-hidden="true">
+        <span className="h-px flex-1 bg-neutral-300" />
+        or fill in the form yourself
+        <span className="h-px flex-1 bg-neutral-300" />
+      </div>
+
+      <section id="workload-form" aria-labelledby="workload-heading" className="scroll-mt-20">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="workload-heading" className="text-xl font-semibold">
+          <h3 id="workload-heading" className="font-display text-2xl font-semibold tracking-tight">
             Your workload
-          </h2>
+          </h3>
           <p className="text-sm text-neutral-600">Saved in this browser as you type.</p>
         </div>
         <WorkloadEditor
@@ -91,11 +97,11 @@ export function Calculator() {
             updateWorkload((s) => ({ ...s, lines: s.lines.filter((l) => l.id !== id) }));
           }}
         />
-        <div className="mt-6 flex flex-wrap items-center gap-4">
+        <div className="mt-8 flex flex-wrap items-center gap-4">
           <button
             type="button"
             onClick={calculate}
-            className="rounded-lg bg-neutral-900 px-5 py-3 text-base font-semibold text-white hover:bg-neutral-700"
+            className="inline-flex h-12 items-center rounded-lg bg-accent px-7 text-base font-semibold text-white shadow-sm hover:bg-accent-strong"
           >
             Calculate my savings
           </button>
@@ -110,13 +116,16 @@ export function Calculator() {
       <p aria-live="polite" className="sr-only">
         {report ? `Results ready: you could save ${formatUsd(report.totals.monthlySavings)} a month.` : ""}
       </p>
-      <div id="results" className="scroll-mt-6">
+      <div id="results" className="scroll-mt-20">
         {result && (
           <Results
             report={result.report}
             shareAction={
-              <div key={result.stamp} className="space-y-5">
-                <ShareReport lines={result.lines} />
+              <div key={result.stamp} className="grid gap-8 lg:grid-cols-2 lg:gap-10">
+                <div>
+                  <p className="mb-3 text-sm font-semibold text-ink">Share this report</p>
+                  <ShareReport lines={result.lines} />
+                </div>
                 <EmailReport lines={result.lines} />
               </div>
             }
