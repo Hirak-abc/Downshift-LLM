@@ -2,7 +2,7 @@
 
 **Find out what your LLM API bill should be.** Downshift is a free calculator for engineers and founders who pay for LLM APIs. Describe your workload in plain English or a short form, and it shows which cheaper models, prompt caching and batch pricing would cut your bill, by how much, and where every price comes from.
 
-- **Live app:** _add your Vercel URL after deploying_
+- **Live app:** https://downshift-llm-one.vercel.app
 - **Demo video:** _add the link after recording_
 
 <!-- After deploying, save screenshots as docs/screenshot-landing.png and docs/screenshot-results.png, then replace this comment with:
