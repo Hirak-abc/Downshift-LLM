@@ -56,10 +56,11 @@ Legend: `[ ]` todo · `[x]` done · 🙋 = needs something from you
 
 ## Milestone 5 — Polish, deploy, write-ups
 - [x] Landing page from `LANDING_COPY.md`; accessibility pass; Lighthouse mobile ≥ 85/90/90 (measured on the production build: 93 / 100 / 100 / 100 for performance, accessibility, best practices, SEO)
-- [ ] Deploy to Vercel with env vars set (step-by-step guide and env table in README.md)
+- [x] Deploy to Vercel with env vars set (live at https://downshift-llm-one.vercel.app; share links, social cards, AI intake and email checked on the live site)
 - [x] `README.md`, `ARCHITECTURE.md` (Mermaid diagram), `TESTS.md`
 - [x] Drafts of `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `LANDING_COPY.md`
-- [ ] 🙋 Vercel deploy (connect the GitHub repo), screenshots, demo video link
+- [x] 🙋 Vercel deploy (connect the GitHub repo)
+- [ ] 🙋 Screenshots in `docs/` and demo video link
 - [ ] 🙋 **3 real customer conversations** → `CUSTOMER_CONVERSATIONS.md` (must be real people; I can't write these)
 - [ ] 🙋 `BUILD_LOG.md` (your real hours each day) and `RETRO.md` (your own answers; I can give you facts to draw on)
 - [ ] 🙋 Submit the Google Form
