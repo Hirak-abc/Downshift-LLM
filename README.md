@@ -5,10 +5,8 @@
 - **Live app:** https://downshift-llm-one.vercel.app
 - **Demo video:** _add the link after recording_
 
-<!-- After deploying, save screenshots as docs/screenshot-landing.png and docs/screenshot-results.png, then replace this comment with:
 ![Downshift landing page](docs/screenshot-landing.png)
-![Downshift results page](docs/screenshot-results.png)
--->
+![Downshift shared report page](docs/screenshot-results.png)
 
 ## What it does
 - **Two ways in.** Fill in a form (model, task, volume, prompt sizes, how much is cached or can wait), or describe it in plain English and let AI fill in the form for you to review. Fields the AI guessed are marked "estimated".

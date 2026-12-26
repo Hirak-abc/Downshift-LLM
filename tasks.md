@@ -60,7 +60,8 @@ Legend: `[ ]` todo · `[x]` done · 🙋 = needs something from you
 - [x] `README.md`, `ARCHITECTURE.md` (Mermaid diagram), `TESTS.md`
 - [x] Drafts of `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `LANDING_COPY.md`
 - [x] 🙋 Vercel deploy (connect the GitHub repo)
-- [ ] 🙋 Screenshots in `docs/` and demo video link
+- [x] Screenshots in `docs/` (taken from the live site)
+- [ ] 🙋 Demo video link
 - [ ] 🙋 **3 real customer conversations** → `CUSTOMER_CONVERSATIONS.md` (must be real people; I can't write these)
 - [ ] 🙋 `BUILD_LOG.md` (your real hours each day) and `RETRO.md` (your own answers; I can give you facts to draw on)
 - [ ] 🙋 Submit the Google Form
