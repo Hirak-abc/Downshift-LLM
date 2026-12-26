@@ -49,3 +49,6 @@ next-env.d.ts
 # Raw customer research responses (names, contact details): never commit
 /responses/
 /Responses/
+
+# Demo video (upload it and link it in the README instead)
+/demo/
